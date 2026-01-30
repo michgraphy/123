@@ -1,0 +1,738 @@
+import React, { useState } from 'react';
+import { CheckCircle2, XCircle, RefreshCcw, Calculator, ArrowRight, Award, AlertTriangle, XOctagon, BarChart3, Play, BookOpen, Moon, Sun } from 'lucide-react';
+
+const allQuestions = [
+  // --- ZESTAW 1 (Wariant B) ---
+  {
+    id: 1,
+    question: "1. Let A = {a, b, {a}}, B = {{a, b}, {a}, b}. For A and B the following relation holds",
+    options: [
+      "(a) A ⊂ B",
+      "(b) A ∈ B",
+      "(c) both",
+      "(d) Żadna z powyższych / None of above"
+    ],
+    correct: 3, 
+    explanation: "Matematycznie A ⊄ B i A ∉ B. Żadna z relacji (a), (b) ani (c) nie zachodzi."
+  },
+  {
+    id: 2,
+    question: "2. Let At = {(x, y) ∈ R² : y > x + t} for t ∈ (0, ∞). The set ⋂(t>0) At (INTERSECTION) is equal to",
+    options: [
+      "(a) {(x, y) ∈ R² : y ≥ x}",
+      "(b) {(x, y) ∈ R² : y > x}",
+      "(c) ∅"
+    ],
+    correct: 2
+  },
+  {
+    id: 3,
+    question: "3. The functions arctg is the inverse function of",
+    options: [
+      "(a) tg",
+      "(b) tg | (-π/2, π/2)",
+      "(c) arcctg"
+    ],
+    correct: 1
+  },
+  {
+    id: 4,
+    question: "4. A sequence (xn) with xn = (sin 2n²) / n², n ∈ N, has",
+    options: [
+      "(a) no limit",
+      "(b) the limit equal to 2",
+      "(c) the limit equal to 0"
+    ],
+    correct: 2
+  },
+  {
+    id: 5,
+    question: "5. A sequence (xn) with xn = cos(nπ/2), n ∈ N, has",
+    options: [
+      "(a) the limit",
+      "(b) three limits",
+      "(c) no limit"
+    ],
+    correct: 2
+  },
+  {
+    id: 6,
+    question: "6. A monotonic sequence",
+    options: [
+      "(a) has finite limit",
+      "(b) can have no limit",
+      "(c) can have infinite limit"
+    ],
+    correct: 2
+  },
+  {
+    id: 7,
+    question: "7. Assume that a function f is not continuous at some point x₀ of its domain. Therefore",
+    options: [
+      "(a) f has a vertical asymptote at x₀",
+      "(b) f can have a vertical asymptote at x₀",
+      "(c) lim(x→x₀⁺) f(x) ≠ lim(x→x₀⁻) f(x)"
+    ],
+    correct: 1
+  },
+  {
+    id: 8,
+    question: "8. At x₀ = 0 a function given by f(x) = arcsin(3x) / 4x",
+    options: [
+      "(a) has a vertical asymptote",
+      "(b) is not continuous",
+      "(c) has a finite limit"
+    ],
+    correct: 2,
+    explanation: "Granica wynosi 3/4."
+  },
+  {
+    id: 9,
+    question: "9. In -∞ a function given by f(x) = 2x + 1/(x²+1) has",
+    options: [
+      "(a) an oblique asymptote",
+      "(b) a horizontal asymptote",
+      "(c) no asymptote"
+    ],
+    correct: 0
+  },
+  {
+    id: 10,
+    question: "10. For every C ∈ R the equation x³ + x + C = 0 has in the interval (0, 1)",
+    options: [
+      "(a) no solutions",
+      "(b) at most 1 solution",
+      "(c) at most 3 solutions"
+    ],
+    correct: 1,
+    explanation: "Funkcja rosnąca, więc maksymalnie 1 miejsce zerowe."
+  },
+  {
+    id: 11,
+    question: "11. At x₀ = 0 a function given by f(x) = { 2x for x ≥ 0; sin²x for x < 0 } has",
+    options: [
+      "(a) no derivative",
+      "(b) the derivative, since f is continuous...",
+      "(c) the derivative..."
+    ],
+    correct: 0
+  },
+  {
+    id: 12,
+    question: "12. At x₀ = 2 a function given by f(x) = |x² - 4| + 4 has",
+    options: [
+      "(a) a local extremum",
+      "(b) no extremum...",
+      "(c) an inflection point"
+    ],
+    correct: 0
+  },
+  {
+    id: 13,
+    question: "13. Assume that f defined in some neighborhood of x₀ is such that f''(x₀) = 0. Therefore f in x₀",
+    options: [
+      "(a) has an inflection point",
+      "(b) has a local extremum",
+      "(c) can have a local extremum"
+    ],
+    correct: 2
+  },
+  {
+    id: 14,
+    question: "14. Let n ∈ N. The Taylor's Theorem says that a function f having derivatives f', ..., f⁽ⁿ⁺¹⁾ in some neighborhood of x₀ ∈ R",
+    options: [
+      "(a) is n+1 times differentiable",
+      "(b) is a polynomial of degree n",
+      "(c) can be approximated by some polynomial of degree n"
+    ],
+    correct: 2
+  },
+  {
+    id: 15,
+    question: "15. Assume that F, G are two primitive functions of f : I → R. Therefore",
+    options: [
+      "(a) f' = F and f' = G",
+      "(b) F = G",
+      "(c) F = G + const"
+    ],
+    correct: 2
+  },
+  {
+    id: 16,
+    question: "16. The integral ∫ ln x dx is equal to",
+    options: [
+      "(a) 1/x",
+      "(b) 1/x + C",
+      "(c) x(ln x - 1) + C"
+    ],
+    correct: 2
+  },
+  {
+    id: 17,
+    question: "17. Consider a figure F = A × B on the plane, where A = [0, 1] and B = Q ∩ [0, 1]. Therefore the area of F",
+    options: [
+      "(a) exists and it is equal to 1",
+      "(b) does not exist",
+      "(c) is unknown"
+    ],
+    correct: 1
+  },
+  {
+    id: 18,
+    question: "18. Let f : [a, b] → R be continuous. The area of the region within lines x = a, x = b, y = 0, y = f(x) is equal to",
+    options: [
+      "(a) ∫ |f(x)| dx",
+      "(b) | ∫ f(x) dx |",
+      "(c) ∫ f(x) dx"
+    ],
+    correct: 0
+  },
+  {
+    id: 19,
+    question: "19. Let f : [-a, a] → R be continuous and odd. The integral ∫₋ₐᵃ f(x) dx is equal to",
+    options: [
+      "(a) 0",
+      "(b) 2 ∫₀ᵃ f(x) dx",
+      "(c) it depends on particular f"
+    ],
+    correct: 0
+  },
+  {
+    id: 20,
+    question: "20. The integral ∫₁⁺∞ 1/x⁴ dx is equal to",
+    options: [
+      "(a) +∞",
+      "(b) 1/3",
+      "(c) it is not well defined"
+    ],
+    correct: 1
+  },
+
+  // --- ZESTAW 2 (Wariant A) ---
+  {
+    id: 21,
+    question: "21. Let A = {a, b, {a}}, B = {{a, b}, {a}, b}. For A and B the following relation holds",
+    options: [
+      "(a) A ⊂ B",
+      "(b) A ∈ B",
+      "(c) A ≠ B"
+    ],
+    correct: 2 // A ≠ B
+  },
+  {
+    id: 22,
+    question: "22. Let At = {(x, y) ∈ R² : y > x + t} for t ∈ (0, ∞). The set ⋃(t>0) At (UNION) is equal to",
+    options: [
+      "(a) {(x, y) ∈ R² : y ≥ x}",
+      "(b) {(x, y) ∈ R² : y > x}",
+      "(c) ∅"
+    ],
+    correct: 1 // y > x
+  },
+  {
+    id: 23,
+    question: "23. The functions arctg is the inverse function of",
+    options: [
+      "(a) tg",
+      "(b) tg | (-π/2, π/2)",
+      "(c) arcctg"
+    ],
+    correct: 1
+  },
+  {
+    id: 24,
+    question: "24. A sequence (xn) with xn = (sin 2n²) / n², n ∈ N",
+    options: [
+      "(a) has no limit",
+      "(b) has the limit equal to 2",
+      "(c) has the limit equal to 0"
+    ],
+    correct: 2
+  },
+  {
+    id: 25,
+    question: "25. A sequence (xn) with xn = cos(nπ/2), n ∈ N",
+    options: [
+      "(a) has the limit",
+      "(b) has three limits",
+      "(c) has no limit"
+    ],
+    correct: 2
+  },
+  {
+    id: 26,
+    question: "26. A monotonic sequence",
+    options: [
+      "(a) has finite limit",
+      "(b) can have no limit",
+      "(c) can have infinite limit"
+    ],
+    correct: 2
+  },
+  {
+    id: 27,
+    question: "27. Assume that a function f is not continuous at some point x₀ of its domain. Therefore",
+    options: [
+      "(a) f has a vertical asymptote at x₀",
+      "(b) f can have a vertical asymptote at x₀",
+      "(c) lim(x→x₀⁻) f(x) ≠ lim(x→x₀⁺) f(x)"
+    ],
+    correct: 1
+  },
+  {
+    id: 28,
+    question: "28. At x₀ = 0 a function given by f(x) = arcsin(3x) / 4x",
+    options: [
+      "(a) has a vertical asymptote",
+      "(b) is not continuous",
+      "(c) has a finite limit"
+    ],
+    correct: 2
+  },
+  {
+    id: 29,
+    question: "29. In -∞ a function given by f(x) = 2x + 1/(x²+1)",
+    options: [
+      "(a) has an oblique asymptote",
+      "(b) has a horizontal asymptote",
+      "(c) has no asymptote"
+    ],
+    correct: 0
+  },
+  {
+    id: 30,
+    question: "30. For every C ∈ R the equation x³ + x + C = 0 has in the interval (0, 1)",
+    options: [
+      "(a) no solutions",
+      "(b) at least 1 solution",
+      "(c) at least 3 solutions"
+    ],
+    correct: 1
+  },
+  {
+    id: 31,
+    question: "31. At x₀ = 0 a function given by f(x) = { 2x for x ≥ 0; sin²x for x < 0 }",
+    options: [
+      "(a) has no derivative",
+      "(b) has the derivative, since f is continuous at x₀",
+      "(c) has the derivative, since limits of derivatives are equal"
+    ],
+    correct: 0
+  },
+  {
+    id: 32,
+    question: "32. At x₀ = 2 a function given by f(x) = |x² - 4| + 4",
+    options: [
+      "(a) has a local extremum",
+      "(b) has no extremum, since f'(2) does not exist",
+      "(c) has an inflection point"
+    ],
+    correct: 0
+  },
+  {
+    id: 33,
+    question: "33. Assume that f defined in some neighborhood of x₀ is such that f''(x₀) = 0. Therefore f in x₀",
+    options: [
+      "(a) has an inflection point",
+      "(b) has a local extremum",
+      "(c) can have a local extremum"
+    ],
+    correct: 2
+  },
+  {
+    id: 34,
+    question: "34. The Taylor's Theorem says that a function f having derivatives f', ..., f⁽ⁿ⁾ in some neighborhood of x₀ ∈ R",
+    options: [
+      "(a) is n+1 times differentiable",
+      "(b) is a polynomial of degree n",
+      "(c) can be approximated by some polynomial of degree n"
+    ],
+    correct: 2
+  },
+  {
+    id: 35,
+    question: "35. Assume that F, G are two primitive functions of f : I → R. Therefore",
+    options: [
+      "(a) F' = f and f' = G",
+      "(b) F = G",
+      "(c) F = G + const"
+    ],
+    correct: 2
+  },
+  {
+    id: 36,
+    question: "36. The integral ∫ ln x dx is equal to",
+    options: [
+      "(a) 1/x",
+      "(b) 1/x + C",
+      "(c) x(ln x - 1) + C"
+    ],
+    correct: 2
+  },
+  {
+    id: 37,
+    question: "37. Consider a figure F = A × B on the plane, where A = [0, 1] and B = Q ∩ [0, 1]. Therefore the area of F",
+    options: [
+      "(a) exists and it is equal to 1",
+      "(b) does not exist",
+      "(c) exists, but it is impossible to evaluate it"
+    ],
+    correct: 1
+  },
+  {
+    id: 38,
+    question: "38. Let f : [a, b] → R be continuous. The defined integral ∫ f(x) dx can be interpreted as the area of the region within lines x = a, x = b, y = 0, y = f(x)",
+    options: [
+      "(a) always",
+      "(b) whenever f is non-negative",
+      "(c) whenever f is negative"
+    ],
+    correct: 1
+  },
+  {
+    id: 39,
+    question: "39. Let f : [-a, a] → R be continuous and odd. The integral ∫₋ₐᵃ f(x) dx is equal to",
+    options: [
+      "(a) 0",
+      "(b) 2 ∫₀ᵃ f(x) dx",
+      "(c) it depends on particular f"
+    ],
+    correct: 0
+  },
+  {
+    id: 40,
+    question: "40. The integral ∫₁⁺∞ 1/x⁴ dx is equal to",
+    options: [
+      "(a) +∞",
+      "(b) 1/3",
+      "(c) it is not well defined"
+    ],
+    correct: 1
+  }
+];
+
+export default function App() {
+  const [darkMode, setDarkMode] = useState(false);
+  const [gameState, setGameState] = useState<'menu' | 'playing' | 'result'>('menu');
+  const [activeQuestions, setActiveQuestions] = useState<typeof allQuestions>([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [isAnswered, setIsAnswered] = useState(false);
+
+  // Funkcja startująca nową grę z losowymi pytaniami
+  const startNewGame = () => {
+    const shuffled = [...allQuestions].sort(() => 0.5 - Math.random());
+    const selected = shuffled.slice(0, 20);
+    
+    setActiveQuestions(selected);
+    setCurrentQuestionIndex(0);
+    setScore(0);
+    setSelectedAnswer(null);
+    setIsAnswered(false);
+    setGameState('playing');
+  };
+
+  const returnToMenu = () => {
+    setGameState('menu');
+    setScore(0);
+    setCurrentQuestionIndex(0);
+    setIsAnswered(false);
+    setSelectedAnswer(null);
+  }
+
+  const handleAnswerClick = (index: number) => {
+    if (isAnswered) return;
+    
+    setSelectedAnswer(index);
+    setIsAnswered(true);
+
+    if (index === activeQuestions[currentQuestionIndex].correct) {
+      setScore(score + 1);
+    }
+  };
+
+  const handleNextQuestion = () => {
+    const nextIndex = currentQuestionIndex + 1;
+    if (nextIndex < activeQuestions.length) {
+      setCurrentQuestionIndex(nextIndex);
+      setIsAnswered(false);
+      setSelectedAnswer(null);
+    } else {
+      setGameState('result');
+    }
+  };
+
+  // Styles utility
+  const theme = {
+    bg: darkMode ? 'bg-slate-900' : 'bg-slate-50',
+    text: darkMode ? 'text-slate-100' : 'text-slate-800',
+    cardBg: darkMode ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200',
+    headerBg: darkMode ? 'bg-slate-950 border-b border-slate-800' : 'bg-slate-900',
+    secondaryText: darkMode ? 'text-slate-400' : 'text-slate-600',
+    optionDefault: darkMode ? 'border-slate-700 hover:border-blue-500 hover:bg-slate-700' : 'border-slate-200 hover:border-blue-400 hover:bg-blue-50',
+    progressBarBg: darkMode ? 'bg-slate-700' : 'bg-slate-100',
+    footerBg: darkMode ? 'bg-slate-950 border-t border-slate-800' : 'bg-slate-50 border-t border-slate-200',
+    buttonPrimary: 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/20',
+    buttonSecondary: darkMode ? 'border-slate-600 text-slate-300 hover:bg-slate-700' : 'border-slate-200 text-slate-600 hover:bg-slate-50'
+  };
+
+  // Obliczenia statystyk
+  const totalQuestions = activeQuestions.length || 20;
+  const percentage = Math.round((score / totalQuestions) * 100);
+  const isPassed = percentage >= 50;
+  
+  const questionsAnsweredSoFar = isAnswered ? currentQuestionIndex + 1 : currentQuestionIndex;
+  const wrongAnswersSoFar = questionsAnsweredSoFar - score;
+  const currentAccuracy = questionsAnsweredSoFar > 0 ? Math.round((score / questionsAnsweredSoFar) * 100) : 0;
+
+  // Toggle Theme Button Component
+  const ThemeToggle = () => (
+    <button 
+      onClick={() => setDarkMode(!darkMode)}
+      className={`p-2 rounded-lg transition-colors ${darkMode ? 'bg-slate-800 text-yellow-400 hover:bg-slate-700' : 'bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700'}`}
+      title="Przełącz motyw"
+    >
+      {darkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+    </button>
+  );
+
+  // --- EKRAN MENU ---
+  if (gameState === 'menu') {
+    return (
+      <div className={`min-h-screen flex items-center justify-center p-4 font-sans transition-colors duration-300 ${theme.bg} ${theme.text}`}>
+        <div className={`max-w-md w-full rounded-2xl shadow-xl overflow-hidden border text-center ${theme.cardBg}`}>
+          <div className={`${theme.headerBg} p-8 text-white relative`}>
+             <div className="absolute top-4 right-4">
+               <ThemeToggle />
+             </div>
+            <Calculator className="w-16 h-16 mx-auto mb-4 text-blue-400" />
+            <h1 className="text-2xl font-bold mb-2">Matematyka Inżynierska</h1>
+            <p className="text-slate-400">Symulator Egzaminu</p>
+          </div>
+          <div className="p-8">
+            <div className={`flex items-center justify-center gap-4 mb-8 text-sm ${theme.secondaryText}`}>
+               <div className={`flex flex-col items-center p-3 rounded-lg border w-24 ${darkMode ? 'bg-slate-700/50 border-slate-700' : 'bg-slate-50 border-slate-100'}`}>
+                 <BookOpen className="w-6 h-6 mb-2 text-slate-400" />
+                 <span className={`font-bold ${theme.text}`}>40</span>
+                 <span>Pula pytań</span>
+               </div>
+               <div className={`flex flex-col items-center p-3 rounded-lg border w-24 ${darkMode ? 'bg-slate-700/50 border-slate-700' : 'bg-slate-50 border-slate-100'}`}>
+                 <RefreshCcw className="w-6 h-6 mb-2 text-blue-500" />
+                 <span className={`font-bold ${theme.text}`}>20</span>
+                 <span>Losowanych</span>
+               </div>
+            </div>
+
+            <button 
+              onClick={startNewGame}
+              className={`w-full flex items-center justify-center gap-2 font-bold py-4 px-8 rounded-xl transition-all transform active:scale-95 shadow-lg ${theme.buttonPrimary}`}
+            >
+              <Play className="w-5 h-5 fill-current" />
+              Rozpocznij Egzamin
+            </button>
+            <p className="mt-4 text-xs text-slate-500">
+              Próg zaliczenia: 50%
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- EKRAN WYNIKU ---
+  if (gameState === 'result') {
+    return (
+      <div className={`min-h-screen flex items-center justify-center p-4 font-sans transition-colors duration-300 ${theme.bg} ${theme.text}`}>
+        <div className={`max-w-2xl w-full rounded-2xl shadow-xl overflow-hidden border text-center p-8 animate-in fade-in duration-500 ${theme.cardBg}`}>
+          {isPassed ? (
+            <>
+              <Award className="w-24 h-24 mx-auto text-green-500 mb-4" />
+              <h2 className="text-3xl font-black text-green-500 mb-1 uppercase tracking-wide">Egzamin Zdany!</h2>
+            </>
+          ) : (
+            <>
+              <XOctagon className="w-24 h-24 mx-auto text-red-500 mb-4" />
+              <h2 className="text-3xl font-black text-red-500 mb-1 uppercase tracking-wide">Nie zaliczono</h2>
+            </>
+          )}
+          
+          <div className="text-slate-400 font-medium mb-6">Wymagane 50% do zdania</div>
+          <div className={`text-8xl font-black mb-8 ${isPassed ? 'text-green-500' : 'text-red-500'}`}>
+            {percentage}%
+          </div>
+
+          <div className="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-8">
+            <div className={`border p-4 rounded-xl flex flex-col items-center ${darkMode ? 'bg-green-900/20 border-green-900/50' : 'bg-green-50 border-green-100'}`}>
+                <div className="text-green-500 font-bold text-4xl mb-1">{score}</div>
+                <div className="text-green-600 font-medium text-sm flex items-center gap-1 uppercase">
+                  <CheckCircle2 className="w-4 h-4" /> Dobrze
+                </div>
+            </div>
+            <div className={`border p-4 rounded-xl flex flex-col items-center ${darkMode ? 'bg-red-900/20 border-red-900/50' : 'bg-red-50 border-red-100'}`}>
+                <div className="text-red-500 font-bold text-4xl mb-1">{totalQuestions - score}</div>
+                <div className="text-red-600 font-medium text-sm flex items-center gap-1 uppercase">
+                  <XCircle className="w-4 h-4" /> Źle
+                </div>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <button 
+              onClick={returnToMenu}
+              className={`px-6 py-3 rounded-xl border-2 font-semibold transition-colors ${theme.buttonSecondary}`}
+            >
+              Wróć do Menu
+            </button>
+            <button 
+              onClick={startNewGame}
+              className={`inline-flex items-center justify-center gap-2 font-semibold py-3 px-8 rounded-xl transition-all transform active:scale-95 shadow-xl ${theme.buttonPrimary}`}
+            >
+              <RefreshCcw className="w-5 h-5" />
+              Nowy Egzamin
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- EKRAN GRY ---
+  const questionData = activeQuestions[currentQuestionIndex];
+
+  return (
+    <div className={`min-h-screen flex items-center justify-center p-4 font-sans transition-colors duration-300 ${theme.bg} ${theme.text}`}>
+      <div className={`max-w-2xl w-full rounded-2xl shadow-xl overflow-hidden border flex flex-col min-h-[600px] ${theme.cardBg}`}>
+        
+        {/* Header */}
+        <div className={`${theme.headerBg} p-6 text-white flex justify-between items-center shrink-0`}>
+          <div className="flex items-center gap-2">
+            <Calculator className="w-6 h-6 text-blue-400" />
+            <h1 className="text-xl font-bold tracking-tight">Egzamin</h1>
+          </div>
+          <div className="flex items-center gap-3">
+             <div className="text-sm font-medium bg-slate-800 px-3 py-1 rounded-full border border-slate-700">
+              Pytanie {currentQuestionIndex + 1} / {totalQuestions}
+            </div>
+            <ThemeToggle />
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="grow p-6 md:p-8 flex flex-col">
+          {/* Progress Bar */}
+          <div className={`w-full rounded-full h-2.5 overflow-hidden mb-6 ${theme.progressBarBg}`}>
+            <div 
+              className="bg-blue-500 h-2.5 rounded-full transition-all duration-300 ease-out" 
+              style={{ width: `${((currentQuestionIndex) / totalQuestions) * 100}%` }}
+            ></div>
+          </div>
+
+          {/* Question */}
+          <div className="min-h-[80px] mb-4">
+            <h2 className="text-xl font-semibold leading-relaxed">
+              {questionData.question}
+            </h2>
+            {questionData.id <= 20 ? (
+              <span className={`inline-block mt-2 text-xs font-bold px-2 py-1 rounded border ${darkMode ? 'bg-amber-900/30 text-amber-400 border-amber-900/50' : 'bg-amber-100 text-amber-800 border-amber-200'}`}>
+                  Zestaw 1 (at most / intersection)
+              </span>
+            ) : (
+              <span className={`inline-block mt-2 text-xs font-bold px-2 py-1 rounded border ${darkMode ? 'bg-blue-900/30 text-blue-400 border-blue-900/50' : 'bg-blue-100 text-blue-800 border-blue-200'}`}>
+                  Zestaw 2 (at least / union)
+              </span>
+            )}
+          </div>
+
+          {/* Options */}
+          <div className="grid gap-3 mb-6">
+            {questionData.options.map((option, index) => {
+              let buttonStyle = theme.optionDefault;
+              let icon = null;
+
+              if (isAnswered) {
+                if (index === questionData.correct) {
+                  buttonStyle = darkMode ? "border-green-500 bg-green-900/20 text-green-400 font-medium" : "border-green-500 bg-green-50 text-green-700 font-medium";
+                  icon = <CheckCircle2 className={`w-5 h-5 ${darkMode ? 'text-green-400' : 'text-green-600'}`} />;
+                } else if (index === selectedAnswer) {
+                  buttonStyle = darkMode ? "border-red-500 bg-red-900/20 text-red-400" : "border-red-300 bg-red-50 text-red-700";
+                  icon = <XCircle className={`w-5 h-5 ${darkMode ? 'text-red-400' : 'text-red-500'}`} />;
+                } else {
+                  buttonStyle = "opacity-50 border-transparent";
+                }
+              } else if (selectedAnswer === index) {
+                buttonStyle = "border-blue-500 bg-blue-500/10 ring-2 ring-blue-500/20";
+              }
+
+              return (
+                <button
+                  key={index}
+                  onClick={() => handleAnswerClick(index)}
+                  disabled={isAnswered}
+                  className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between group ${buttonStyle}`}
+                >
+                  <span className="text-lg">{option}</span>
+                  {icon}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Explanation */}
+          {isAnswered && questionData.explanation && (
+            <div className={`p-4 rounded-xl text-sm flex gap-3 animate-in fade-in slide-in-from-top-2 mb-4 border ${darkMode ? 'bg-amber-900/20 border-amber-900/50 text-amber-400' : 'bg-amber-50 border-amber-200 text-amber-800'}`}>
+              <AlertTriangle className="w-5 h-5 flex-shrink-0" />
+              <div>
+                <span className="font-bold block mb-1">Wyjaśnienie:</span>
+                {questionData.explanation}
+              </div>
+            </div>
+          )}
+
+          {/* Next Button */}
+          <div className="mt-auto flex items-center justify-end h-16">
+            {isAnswered && (
+              <button
+                onClick={handleNextQuestion}
+                className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all animate-in slide-in-from-right-4 fade-in shadow-lg ${darkMode ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'}`}
+              >
+                {currentQuestionIndex === totalQuestions - 1 ? "Zobacz Wynik" : "Następne pytanie"}
+                <ArrowRight className="w-5 h-5" />
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Footer Stats */}
+        <div className={`${theme.footerBg} mt-auto`}>
+          <div className={`w-full h-1.5 ${theme.progressBarBg}`}>
+              <div 
+                className={`h-1.5 transition-all duration-500 ${currentAccuracy >= 50 ? 'bg-green-500' : 'bg-orange-500'}`} 
+                style={{width: `${currentAccuracy}%`}}
+              ></div>
+          </div>
+          <div className={`p-4 grid grid-cols-3 divide-x text-sm ${darkMode ? 'divide-slate-800' : 'divide-slate-200'}`}>
+            <div className={`flex flex-col items-center justify-center font-bold px-2 ${darkMode ? 'text-green-400' : 'text-green-600'}`}>
+                <span className="text-2xl">{score}</span>
+                <span className={`text-[10px] uppercase font-bold tracking-wider flex items-center gap-1 ${darkMode ? 'text-green-400/60' : 'text-green-800/60'}`}>
+                  <CheckCircle2 className="w-3 h-3" /> Dobre
+                </span>
+            </div>
+            <div className={`flex flex-col items-center justify-center font-bold px-2 ${darkMode ? 'text-red-400' : 'text-red-600'}`}>
+                <span className="text-2xl">{wrongAnswersSoFar}</span>
+                <span className={`text-[10px] uppercase font-bold tracking-wider flex items-center gap-1 ${darkMode ? 'text-red-400/60' : 'text-red-800/60'}`}>
+                  <XCircle className="w-3 h-3" /> Złe
+                </span>
+            </div>
+            <div className={`flex flex-col items-center justify-center font-bold px-2 ${darkMode ? 'text-blue-400' : 'text-blue-600'}`}>
+                <span className="text-2xl">{currentAccuracy}%</span>
+                <span className={`text-[10px] uppercase font-bold tracking-wider flex items-center gap-1 ${darkMode ? 'text-blue-400/60' : 'text-blue-800/60'}`}>
+                  <BarChart3 className="w-3 h-3" /> Wynik
+                </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
